@@ -1,0 +1,11 @@
+backend/.env
+frontend/.env
+backend/temp_uploads/
+backend/__pycache__/
+backend/venv/
+frontend/dist/
+frontend/node_modules/
+.chrome-test/
+frontend/*.log
+backend/*.log
+temp_admin_token.txt

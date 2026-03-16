@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo - Formulario y Documento Limtek</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --panel: #ffffff;
+      --border: #d6dce5;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #0f172a;
+      --accent-2: #1d4ed8;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --page-width: 210mm;
+      --page-min-height: 297mm;
+      --line: 1.6px solid #000;
+      --gray: #d9d9d9;
+      --font-main: Arial, Helvetica, sans-serif;
+      --font-narrow: "Arial Narrow", Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn,
+    .action-btn,
+    .submit-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .mode-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .capture-layout {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-card {
+      padding: 20px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .form-card h2,
+    .preview-card h2,
+    .document-toolbar h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+    }
+
+    .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .section-title {
+      margin: 20px 0 10px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #334155;
+      text-transform: uppercase;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #1f2937;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .two-col,
+    .three-col {
+      display: grid;
+      gap: 12px;
+    }
+
+    .two-col { grid-template-columns: 1fr 1fr; }
+    .three-col { grid-template-columns: repeat(3, 1fr); }
+
+    .option-box {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #dbe2ea;
+      border-radius: 14px;
+      padding: 12px 13px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .option-item input[type="radio"],
+    .option-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #1d4ed8;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .submit-btn {
+      background: #0f172a;
+      color: #fff;
+      flex: 1;
+    }
+
+    .action-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .preview-card {
+      padding: 18px;
+      overflow: auto;
+    }
+
+    .preview-top,
+    .document-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .document-layout {
+      display: grid;
+      gap: 18px;
+    }
+
+    .document-toolbar {
+      padding: 18px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .page-wrap {
+      overflow: auto;
+      padding-bottom: 18px;
+    }
+
+    .page {
+      width: var(--page-width);
+      min-height: var(--page-min-height);
+      background: #fff;
+      margin: 0 auto;
+      padding: 12mm 11mm 10mm;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+      color: #000;
+      font-family: var(--font-main);
+    }
+
+    .top-header h1 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: underline;
+      line-height: 1.15;
+    }
+
+    .intro,
+    .text-block p {
+      font-size: 14px;
+      line-height: 1.55;
+      text-align: justify;
+      margin: 0;
+    }
+
+    .intro { margin-bottom: 7px; }
+
+    .section-box {
+      width: 100%;
+      border: var(--line);
+    }
+
+    .names-grid {
+      display: grid;
+      grid-template-columns: 39% 21% 17.5% 22.5%;
+      margin-top: 6px;
+    }
+
+    .names-grid > div {
+      border-right: var(--line);
+      border-bottom: var(--line);
+    }
+
+    .names-grid > div:nth-child(4),
+    .names-grid > div:last-child { border-right: none; }
+
+    .label-head {
+      min-height: 24px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+    }
+
+    .char-area {
+      min-height: 39px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .name-fill-preview {
+      width: 100%;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .email-grid {
+      display: grid;
+      grid-template-columns: 22.5% 77.5%;
+      margin-top: -1.6px;
+    }
+
+    .email-label {
+      min-height: 72px;
+      border-right: var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .email-box-area {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      grid-template-rows: repeat(2, 36px);
+    }
+
+    .email-char-box {
+      border-right: var(--line);
+      border-bottom: var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      text-transform: none;
+      overflow: hidden;
+    }
+
+    .email-char-box.end-col { border-right: none; }
+    .email-char-box.bottom-row { border-bottom: none; }
+
+    .text-block {
+      padding: 14px 6px 8px;
+    }
+
+    .text-block p + p { margin-top: 22px; }
+
+    .block { margin-top: 12px; }
+
+    .band-title {
+      background: var(--gray);
+      border-bottom: var(--line);
+      text-align: center;
+      text-decoration: underline;
+      font-family: var(--font-narrow);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      padding: 4px 8px 6px;
+    }
+
+    .sub-band {
+      border-bottom: var(--line);
+      text-align: center;
+      font-family: var(--font-narrow);
+      font-size: 17px;
+      padding: 3px 8px 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .bank-options {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.8fr;
+      gap: 10px 18px;
+      padding: 9px 12px 12px;
+      align-items: center;
+    }
+
+    .option-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-narrow);
+      font-size: 18px;
+    }
+
+    .option-preview.small {
+      justify-content: flex-start;
+      gap: 18px;
+    }
+
+    .check-box {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #000;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .pension-box { border-top: none; }
+
+    .two-col-choice,
+    .two-col-systems {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+    }
+
+    .choice-item,
+    .system-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 72px;
+      padding: 12px;
+      border-bottom: var(--line);
+    }
+
+    .choice-item.left,
+    .system-item.left { border-right: var(--line); }
+
+    .choice-item span {
+      font-family: var(--font-narrow);
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 700;
+      text-align: center;
+      width: 100%;
+    }
+
+    .choice-item.left span {
+      text-align: left;
+      font-weight: 500;
+    }
+
+    .sub-band.compact {
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      padding: 4px 6px;
+    }
+
+    .system-item { min-height: 84px; }
+
+    .system-text {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--font-narrow);
+      font-size: 18px;
+    }
+
+    .footer-area {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+    }
+
+    .footer-left { flex: 1; }
+
+    .date-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 13px;
+      margin-bottom: 44px;
+    }
+
+    .inline-value {
+      display: inline-block;
+      min-width: 60px;
+      padding: 0 2px;
+      border-bottom: 1px dotted #000;
+      text-align: center;
+      line-height: 1.2;
+      min-height: 17px;
+    }
+
+    .signature-zone {
+      width: 58%;
+      text-align: center;
+      margin-left: 36px;
+      margin-bottom: 10px;
+    }
+
+    .sign-line {
+      border-bottom: 2px solid #000;
+      height: 18px;
+    }
+
+    .sign-label {
+      margin-top: 2px;
+      font-size: 14px;
+    }
+
+    .line-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      margin: 4px 0;
+    }
+
+    .line-value {
+      flex: 1;
+      min-height: 18px;
+      border-bottom: 1px dotted #000;
+      padding: 0 4px 1px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .fingerprint-box {
+      width: 136px;
+      height: 156px;
+      border: 2px solid #000;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .notes { margin-top: 10px; }
+
+    .notes p {
+      margin: 10px 0 0;
+      font-size: 11px;
+      line-height: 1.35;
+      text-align: justify;
+    }
+
+    @media (max-width: 1200px) {
+      .capture-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .form-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app { padding: 14px; }
+      .two-col,
+      .three-col { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 24px; }
+      .page-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>Prototipo de 2 interfaces para tu formato</h1>
+      <p>
+        Aquí tienes las dos vistas para probar: una interfaz de captura de datos y una interfaz de documento final lista para revisar e imprimir.
+      </p>
+      <div class="mode-switch">
+        <button class="mode-btn active" data-screen="capture">INTERFAZ 1 · FORMULARIO</button>
+        <button class="mode-btn" data-screen="document">INTERFAZ 2 · DOCUMENTO</button>
+      </div>
+    </section>
+
+    <section class="screen active" id="screen-capture">
+      <div class="capture-layout">
+        <aside class="card form-card">
+          <h2>Formulario de captura</h2>
+          <p class="sub">Llena los campos normales aquí. El documento se actualiza automáticamente.</p>
+
+          <div class="section-title">Datos personales</div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="apellidoPaterno">Apellido paterno</label>
+              <input id="apellidoPaterno" type="text" placeholder="Ejemplo: PARIONA" />
+            </div>
+            <div class="field">
+              <label for="apellidoMaterno">Apellido materno</label>
+              <input id="apellidoMaterno" type="text" placeholder="Ejemplo: QUISPE" />
+            </div>
+            <div class="two-col">
+              <div class="field">
+                <label for="primerNombre">Primer nombre</label>
+                <input id="primerNombre" type="text" placeholder="Ejemplo: CESAR" />
+              </div>
+              <div class="field">
+                <label for="segundoNombre">Segundo nombre</label>
+                <input id="segundoNombre" type="text" placeholder="Opcional" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="correo">Correo electrónico</label>
+              <input id="correo" type="email" placeholder="correo@ejemplo.com" />
+            </div>
+          </div>
+
+          <div class="section-title">Elección del sistema bancario</div>
+          <div class="option-box">
+            <label class="option-item"><input type="radio" name="banco" value="SCOTIABANK" /> SCOTIABANK</label>
+            <label class="option-item"><input type="radio" name="banco" value="CONTINENTAL" /> CONTINENTAL</label>
+            <label class="option-item"><input type="radio" name="banco" value="BCP (BANCO DE CREDITO)" /> BCP (BANCO DE CRÉDITO)</label>
+            <label class="option-item"><input type="radio" name="banco" value="INTERBANK" /> INTERBANK</label>
+            <label class="option-item"><input type="radio" name="banco" value="OTROS" /> OTROS</label>
+          </div>
+
+          <div class="section-title">Sistema pensionario</div>
+          <div class="option-box">
+            <label class="option-item"><input type="radio" name="tipoPension" value="YA_AFILIADO" /> Ya estoy afiliado</label>
+            <label class="option-item"><input type="radio" name="tipoPension" value="PRIMER_TRABAJO" /> Es mi primer trabajo en planilla</label>
+          </div>
+
+          <div class="section-title">Afiliación a sistema</div>
+          <div class="option-box">
+            <label class="option-item"><input type="radio" name="sistema" value="ONP" /> ONP</label>
+            <label class="option-item"><input type="radio" name="sistema" value="AFP" /> AFP</label>
+          </div>
+
+          <div class="section-title">Datos finales</div>
+          <div class="field-grid">
+            <div class="three-col">
+              <div class="field">
+                <label for="dia">Día</label>
+                <input id="dia" type="text" maxlength="2" placeholder="13" />
+              </div>
+              <div class="field">
+                <label for="mes">Mes</label>
+                <input id="mes" type="text" placeholder="marzo" />
+              </div>
+              <div class="field">
+                <label for="anio">Año</label>
+                <input id="anio" type="text" maxlength="4" placeholder="2026" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="dni">DNI</label>
+              <input id="dni" type="text" maxlength="8" placeholder="12345678" />
+            </div>
+            <div class="field">
+              <label for="telefono">Teléfono de contacto</label>
+              <input id="telefono" type="text" placeholder="987654321" />
+            </div>
+            <div class="two-col">
+              <div class="field">
+                <label for="sede">Sede</label>
+                <input id="sede" type="text" placeholder="Lima" />
+              </div>
+              <div class="field">
+                <label for="area">Área / Unidad</label>
+                <input id="area" type="text" placeholder="Administración de Personal" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="submit-btn" id="goDocument">VER DOCUMENTO COMPLETO</button>
+            <button class="action-btn" id="clearForm" type="button">LIMPIAR</button>
+          </div>
+        </aside>
+
+        <section class="card preview-card">
+          <div class="preview-top">
+            <div>
+              <h2>Vista previa rápida</h2>
+              <p class="sub">Esta es la misma hoja pero dentro de la interfaz de captura.</p>
+            </div>
+          </div>
+
+          <div class="page-wrap">
+            <div class="page" id="sharedDocument">
+              <header class="top-header">
+                <h1>AUTORIZACIÓN DE USO DE CORREO ELECTRONICO COMOMEDIO DE COMUNICACIÓN</h1>
+                <p class="intro">
+                  A través del presente documento informo a <strong>LIMTEK SERVICIOS INTEGRALES S.A.</strong>
+                  mi correo electrónico personal<sup>1</sup> como medio de comunicación directo entre el empleador y mi persona,
+                  para lo cual consigno mis datos completos: <strong>(llenar con letra imprenta)</strong>
+                </p>
+              </header>
+
+              <section class="names-grid section-box">
+                <div class="label-head">Apellido Paterno</div>
+                <div class="label-head">Apellido Materno</div>
+                <div class="label-head">Primer nombre</div>
+                <div class="label-head">Segundo nombre</div>
+
+                <div class="char-area"><div class="name-fill-preview" data-bind="apellidoPaterno"></div></div>
+                <div class="char-area"><div class="name-fill-preview" data-bind="apellidoMaterno"></div></div>
+                <div class="char-area"><div class="name-fill-preview" data-bind="primerNombre"></div></div>
+                <div class="char-area"><div class="name-fill-preview" data-bind="segundoNombre"></div></div>
+              </section>
+
+              <section class="email-grid section-box">
+                <div class="email-label">Correo electrónico:</div>
+                <div class="email-box-area" id="emailBoxes"></div>
+              </section>
+
+              <section class="text-block">
+                <p>
+                  Asimismo, solicito y autorizo que se me remitan los documentos laborales en virtud de la relación laboral que
+                  mantengo con Limtek Servicios Integrales S.A., siendo estos: Boletas de pago, Reglamento Interno de Trabajo,
+                  Reglamento Interno de Seguridad y Salud en el Trabajo, Código de Ética, Boletines Informativos, Instructivos,
+                  Procedimientos Internos, Políticas Internas, Liquidación de Compensación por Tiempo de Servicios, Liquidación de
+                  Utilidades, Liquidación de Beneficios Sociales, entre otros. Cabe señalar que la anterior lista no es limitativa, por
+                  lo que mi empleador puede remitir cualquier comunicación que guarde estricta relación con el vínculo laboral.<sup>2</sup>
+                </p>
+
+                <p>
+                  Finalmente, me comprometo a revisar mi correo electrónico periódicamente y a mantenerlo activo, por lo que
+                  cualquier cambio será comunicado a mi empleador por escrito; caso contrario, asumo la responsabilidad del
+                  incumplimiento, eximiendo a mi empleador de cualquier responsabilidad, como también declaro conocer las
+                  sanciones disciplinarias a imponer en caso de incumplimientos.
+                </p>
+              </section>
+
+              <section class="block section-box bank-box">
+                <div class="band-title">ELECCIÓN DEL SISTEMA BANCARIO</div>
+                <div class="sub-band">Autorizo a gestionar la apertura de una cuenta de sueldo en la siguiente entidad bancaria</div>
+
+                <div class="bank-options">
+                  <div class="option-preview"><span>SCOTIABANK</span><span class="check-box" data-bank="SCOTIABANK"></span></div>
+                  <div class="option-preview"><span>CONTINENTAL</span><span class="check-box" data-bank="CONTINENTAL"></span></div>
+                  <div class="option-preview small"><span>OTROS</span><span class="check-box" data-bank="OTROS"></span></div>
+                  <div class="option-preview"><span>BCP (BANCO DE CREDITO)</span><span class="check-box" data-bank="BCP (BANCO DE CREDITO)"></span></div>
+                  <div class="option-preview"><span>INTERBANK</span><span class="check-box" data-bank="INTERBANK"></span></div>
+                </div>
+              </section>
+
+              <section class="block section-box pension-box">
+                <div class="band-title">SISTEMA PENSIONARIO</div>
+
+                <div class="two-col-choice">
+                  <div class="choice-item left">
+                    <span>Ya estoy afiliado</span>
+                    <span class="check-box" data-tipopension="YA_AFILIADO"></span>
+                  </div>
+                  <div class="choice-item right">
+                    <span>Es mi primer trabajo en planilla</span>
+                    <span class="check-box" data-tipopension="PRIMER_TRABAJO"></span>
+                  </div>
+                </div>
+
+                <div class="sub-band compact">
+                  Autorizo afiliarme al siguiente Sistema Pensionario. <span>(aplica <strong>SOLO</strong> para es mi primer trabajo en planilla)</span>
+                </div>
+
+                <div class="two-col-systems">
+                  <div class="system-item left">
+                    <div class="system-text">
+                      <strong>Sistema Nacional de Pensiones</strong>
+                      <strong>ONP</strong>
+                    </div>
+                    <span class="check-box" data-sistema="ONP"></span>
+                  </div>
+
+                  <div class="system-item right">
+                    <div class="system-text">
+                      <strong>Sistema Privado de Pensiones</strong>
+                      <strong>AFP</strong>
+                    </div>
+                    <span class="check-box" data-sistema="AFP"></span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="footer-area">
+                <div class="footer-left">
+                  <div class="date-line">
+                    <span>Fecha,</span>
+                    <span class="inline-value" data-bind="dia" style="width: 42px;"></span>
+                    <span>de</span>
+                    <span class="inline-value" data-bind="mes" style="width: 110px;"></span>
+                    <span>de 20</span>
+                    <span class="inline-value" data-bind="anio2" style="width: 28px;"></span>
+                  </div>
+
+                  <div class="signature-zone">
+                    <div class="sign-line"></div>
+                    <div class="sign-label">Firma</div>
+                  </div>
+
+                  <div class="line-field"><span>DNI:</span><div class="line-value" data-bind="dni"></div></div>
+                  <div class="line-field"><span>Teléfono de contacto:</span><div class="line-value" data-bind="telefono"></div></div>
+                  <div class="line-field"><span>Sede (Lima/provincia)</span><div class="line-value" data-bind="sede"></div></div>
+                  <div class="line-field"><span>Área/Unidad</span><div class="line-value" data-bind="area"></div></div>
+                </div>
+
+                <div class="fingerprint-box">
+                  <span>Huella dactilar</span>
+                </div>
+              </section>
+
+              <footer class="notes">
+                <p><sup>1</sup> En caso el trabajador cuente con correo corporativo, este es el que deberá ser declarado en este formato a efecto de emplearse como medio de comunicación.</p>
+                <p><sup>2</sup> Base legal: documentos sobre remuneraciones y beneficios sociales, numeral 3.1 del artículo 3 del Decreto Legislativo N° 1310.</p>
+              </footer>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-document">
+      <div class="document-layout">
+        <div class="document-toolbar">
+          <div>
+            <h2>Documento final</h2>
+            <p class="sub" style="margin: 0;">Esta sería la segunda interfaz, enfocada en revisión final e impresión.</p>
+          </div>
+          <div class="form-actions" style="margin-top: 0;">
+            <button class="action-btn" id="backCapture">VOLVER AL FORMULARIO</button>
+            <button class="submit-btn" onclick="window.print()">IMPRIMIR / PDF</button>
+          </div>
+        </div>
+
+        <div class="page-wrap">
+          <div class="page" id="documentClone"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      apellidoPaterno: '',
+      apellidoMaterno: '',
+      primerNombre: '',
+      segundoNombre: '',
+      correo: '',
+      banco: '',
+      tipoPension: '',
+      sistema: '',
+      dia: '',
+      mes: '',
+      anio: '',
+      dni: '',
+      telefono: '',
+      sede: '',
+      area: ''
+    };
+
+    function buildEmailBoxes() {
+      const container = document.getElementById('emailBoxes');
+      if (!container) return;
+      container.innerHTML = '';
+      const total = 40;
+      for (let i = 0; i < total; i += 1) {
+        const div = document.createElement('div');
+        div.className = 'email-char-box';
+        const isBottomRow = i >= total / 2;
+        const columnIndex = i % (total / 2);
+        if (isBottomRow) div.classList.add('bottom-row');
+        if (columnIndex === (total / 2) - 1) div.classList.add('end-col');
+        div.dataset.emailIndex = String(i);
+        container.appendChild(div);
+      }
+    }
+
+    function cloneDocumentForSecondScreen() {
+      const source = document.getElementById('sharedDocument');
+      const target = document.getElementById('documentClone');
+      if (!source || !target) return;
+      target.innerHTML = source.innerHTML;
+    }
+
+    function syncClone() {
+      const source = document.getElementById('sharedDocument');
+      const target = document.getElementById('documentClone');
+      if (!source || !target) return;
+      target.innerHTML = source.innerHTML;
+    }
+
+    function bindText(name, value) {
+      document.querySelectorAll('[data-bind="' + name + '"]').forEach((el) => {
+        el.textContent = value || '';
+      });
+    }
+
+    function updateEmail(value) {
+      const normalized = (value || '').slice(0, 40);
+      document.querySelectorAll('[data-email-index]').forEach((box, index) => {
+        box.textContent = normalized[index] || '';
+      });
+    }
+
+    function updateChecks(selector, value, dataKey) {
+      document.querySelectorAll(selector).forEach((box) => {
+        box.textContent = box.dataset[dataKey] === value ? '✓' : '';
+      });
+    }
+
+    function render() {
+      bindText('apellidoPaterno', state.apellidoPaterno.toUpperCase());
+      bindText('apellidoMaterno', state.apellidoMaterno.toUpperCase());
+      bindText('primerNombre', state.primerNombre.toUpperCase());
+      bindText('segundoNombre', state.segundoNombre.toUpperCase());
+      bindText('dia', state.dia);
+      bindText('mes', state.mes);
+      bindText('anio2', state.anio ? state.anio.slice(-2) : '');
+      bindText('dni', state.dni);
+      bindText('telefono', state.telefono);
+      bindText('sede', state.sede);
+      bindText('area', state.area);
+      updateEmail(state.correo);
+      updateChecks('[data-bank]', state.banco, 'bank');
+      updateChecks('[data-tipopension]', state.tipoPension, 'tipopension');
+      updateChecks('[data-sistema]', state.sistema, 'sistema');
+      syncClone();
+    }
+
+    function setScreen(name) {
+      document.querySelectorAll('.screen').forEach((screen) => screen.classList.remove('active'));
+      document.querySelectorAll('.mode-btn').forEach((btn) => btn.classList.remove('active'));
+
+      const targetScreen = document.getElementById('screen-' + name);
+      const targetBtn = document.querySelector('.mode-btn[data-screen="' + name + '"]');
+      if (targetScreen) targetScreen.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+    }
+
+    function attachInputs() {
+      const textFields = {
+        apellidoPaterno: 'apellidoPaterno',
+        apellidoMaterno: 'apellidoMaterno',
+        primerNombre: 'primerNombre',
+        segundoNombre: 'segundoNombre',
+        correo: 'correo',
+        dia: 'dia',
+        mes: 'mes',
+        anio: 'anio',
+        dni: 'dni',
+        telefono: 'telefono',
+        sede: 'sede',
+        area: 'area'
+      };
+
+      Object.entries(textFields).forEach(([id, key]) => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.addEventListener('input', (event) => {
+          state[key] = event.target.value;
+          render();
+        });
+      });
+
+      document.querySelectorAll('input[name="banco"]').forEach((radio) => {
+        radio.addEventListener('change', (event) => {
+          state.banco = event.target.value;
+          render();
+        });
+      });
+
+      document.querySelectorAll('input[name="tipoPension"]').forEach((radio) => {
+        radio.addEventListener('change', (event) => {
+          state.tipoPension = event.target.value;
+          render();
+        });
+      });
+
+      document.querySelectorAll('input[name="sistema"]').forEach((radio) => {
+        radio.addEventListener('change', (event) => {
+          state.sistema = event.target.value;
+          render();
+        });
+      });
+    }
+
+    function clearForm() {
+      Object.keys(state).forEach((key) => { state[key] = ''; });
+      document.querySelectorAll('input').forEach((input) => {
+        if (input.type === 'radio' || input.type === 'checkbox') {
+          input.checked = false;
+        } else {
+          input.value = '';
+        }
+      });
+      render();
+    }
+
+    buildEmailBoxes();
+    cloneDocumentForSecondScreen();
+    attachInputs();
+    render();
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setScreen(btn.dataset.screen));
+    });
+
+    document.getElementById('goDocument').addEventListener('click', () => setScreen('document'));
+    document.getElementById('backCapture').addEventListener('click', () => setScreen('capture'));
+    document.getElementById('clearForm').addEventListener('click', clearForm);
+  </script>
+</body>
+</html>
