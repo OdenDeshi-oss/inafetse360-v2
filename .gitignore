@@ -9,3 +9,5 @@ frontend/node_modules/
 frontend/*.log
 backend/*.log
 temp_admin_token.txt
+**/__pycache__/
+*.py[cod]
